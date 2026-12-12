@@ -44,13 +44,30 @@ Membangun aplikasi Multi-Agent System (MAS) sederhana yang menunjukkan perbedaan
 - **Java 21 atau lebih baru** (project ini telah dibangun dan diuji memakai **JDK 25** di `C:\Program Files\Java\jdk-25`; pastikan tidak menggunakan JDK 8 saat menjalankan Gradle/Eclipse).
 - **Eclipse IDE** (dengan dukungan Buildship Gradle bawaan).
 
-### Menjalankan lewat Eclipse IDE
-1. Buka Eclipse dengan workspace default (misal `C:\Users\<user>\eclipse-workspace`, jangan di dalam folder repo Git).
-2. Pastikan JDK 21+ aktif di `Window > Preferences > Java > Installed JREs` dan ter-map ke `JavaSE-21` di `Execution Environments`.
-3. Import project: `File > Import... > Gradle > Existing Gradle Project` > pilih folder `Agent dan Sistem Multiagent`.
-4. Di step wizard impor, centang **Override workspace settings** dan arahkan **Java home** ke folder JDK 21+ (misal `C:\Program Files\Java\jdk-25`), lalu **Finish**.
-5. Jalankan aplikasi melalui panel **Gradle Tasks > my1st_app > jacamo > run** (klik 2x), atau klik kanan `my1st_app.launch` > `Run As > my1st_app`.
-6. Hentikan aplikasi dengan menekan tombol **Terminate** (kotak merah) pada panel Console Eclipse.
+### Tutorial Lengkap Menjalankan di Eclipse IDE
+
+1. **Buka Eclipse & Pilih Workspace**:
+   - Pada dialog *Eclipse IDE Launcher*, biarkan workspace default (misal `C:\Users\<user>\eclipse-workspace`). Jangan arahkan workspace ke folder repo Git agar tidak tercipta folder `.metadata` di dalam repo.
+   - Klik **Launch**.
+   - Jika muncul dialog *Microsoft Defender Exclusion Check*, pilih `Exclude Eclipse IDE...` (startup/build lebih cepat) atau `Keep Eclipse IDE...` / **Cancel** lalu **Proceed**.
+2. **Atur JDK 21+ di Eclipse**:
+   - Tutup tab **Welcome**.
+   - Buka `Window > Preferences > Java > Installed JREs`, pastikan JDK 21+ (misal `C:\Program Files\Java\jdk-25`) sudah ditambahkan dan dicentang (bukan JDK 8).
+   - Buka `Java > Installed JREs > Execution Environments`, pilih `JavaSE-21`, lalu centang JDK 21+ tersebut > **Apply and Close**.
+3. **Import Project Gradle (Buildship)**:
+   - Pilih `File > Import... > Gradle > Existing Gradle Project` > klik **Next** (2x).
+   - Pada **Project root directory**, klik **Browse...** lalu pilih folder `Agent dan Sistem Multiagent` > **Next**.
+   - Pada halaman *Import Options*, centang **Override workspace settings** dan isi **Java home** dengan folder JDK 21+ (contoh: `C:\Program Files\Java\jdk-25`), lalu klik **Finish**.
+   - Tunggu proses sinkronisasi Gradle selesai (hingga di tab **Problems** tidak ada error pada `my1st_app`).
+   - *(Opsional)* Jika muncul popup `'Auto share git projects' has encountered a problem`, klik **OK** saja (tidak mengganggu build/run). Untuk mematikannya permanen: `Window > Preferences > Version Control (Team) > Git > Projects` > hilangkan centang **Automatically share projects located in a Git repository**.
+4. **Jalankan Aplikasi (`my1st_app`)**:
+   - Buka tab **Gradle Tasks** (jika belum terlihat: `Window > Show View > Other... > Gradle > Gradle Tasks`).
+   - Expand `my1st_app > jacamo`, lalu klik 2x pada task **`run`**.
+   - *(Alternatif via Java Launcher)*: jalankan `.\gradlew.bat eclipse` sekali di terminal untuk membuat `.project`/`.classpath` lokal, lalu di Eclipse klik kanan `my1st_app.launch` > `Run As > my1st_app`.
+5. **Pantau Hasil & Hentikan Aplikasi**:
+   - Buka tab **Console** di panel bawah Eclipse untuk melihat log `[Moise]`, `[Cartago]`, `[alice]`, dan `[bob]`.
+   - Salin URL Web Inspector yang muncul di baris awal Console (Mind Inspector, CArtAgO, Moise) lalu buka di browser selama aplikasi masih berjalan.
+   - Untuk menghentikan aplikasi, klik tombol **Terminate** (ikon kotak merah) di toolbar panel **Console** Eclipse.
 
 ### Menjalankan lewat Terminal (PowerShell)
 Dari direktori `Agent dan Sistem Multiagent`:
