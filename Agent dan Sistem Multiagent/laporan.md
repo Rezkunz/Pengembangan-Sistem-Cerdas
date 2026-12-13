@@ -1,5 +1,5 @@
 # Laporan Tugas Kelompok: Agent dan Sistem Multiagent
-## Implementasi Multi-Agent System Berbasis JaCaMo (`my1st_app`)
+## Aplikasi Multi-Agent System Pakai JaCaMo (`my1st_app`)
 
 **Mata Kuliah**: Pengembangan Sistem Cerdas / Agent & Multiagent Systems  
 **Anggota Kelompok**:
@@ -9,51 +9,51 @@
 ---
 
 ## 1. Tujuan
-1. Membangun aplikasi **Multi-Agent System (MAS)** berbasis Java menggunakan platform **JaCaMo 1.3.1** di **Eclipse IDE** sesuai panduan resmi *JaCaMo Getting Started*.
-2. Mengintegrasikan tiga dimensi pemrograman MAS secara bersamaan: **Jason** (agent otonom BDI), **CArtAgO** (lingkungan & artifact bersama), dan **Moise** (organisasi & peran).
-3. Memverifikasi perilaku proaktif, reaktif, dan sosial antar-agent melalui eksekusi console dan 3 Web Inspector bawaan JaCaMo.
+1. Bikin aplikasi **Multi-Agent System (MAS)** berbasis Java pakai framework **JaCaMo 1.3.1** di **Eclipse IDE** mengikuti panduan resmi *JaCaMo Getting Started*.
+2. Menggabungkan 3 bagian utama MAS dalam satu program: **Jason** (otak agent), **CArtAgO** (lingkungan/resource bersama), dan **Moise** (aturan & peran organisasi).
+3. Melihat langsung cara agent bekerja sama, mengirim pesan, dan membaca perubahan lingkungan lewat Console Eclipse dan 3 Web Inspector bawaan JaCaMo.
 
 ---
 
-## 2. Konsep Tiga Dimensi JaCaMo
-Berbeda dari objek Java biasa (OOP) yang pasif, agent pada JaCaMo bersifat otonom dengan siklus *sense-decide-act*:
+## 2. Tiga Bagian Utama JaCaMo
+Berbeda dengan objek Java biasa yang baru jalan kalau dipanggil method-nya, agent di JaCaMo berjalan mandiri dengan siklus *sense-decide-act*:
 
-| Dimensi | Framework | Implementasi pada Project |
+| Bagian | Teknologi | Dipakai di File Mana |
 | :--- | :--- | :--- |
-| **Agent** | **Jason** (AgentSpeak, BDI) | `src/agt/alice.asl` dan `src/agt/bob.asl` mengatur *belief*, *goal*, dan *plan*. |
-| **Environment** | **CArtAgO** (Artifact Java) | `src/env/example/Counter.java` menyediakan resource bersama (`c1`) di workspace `w`. |
-| **Organisation** | **Moise** (Struktur & Peran) | `src/org/org.xml` mendefinisikan `group1` (`role1`, `role2`) yang diinstansiasi sebagai `my_group`. |
-| **Konfigurasi MAS** | JaCaMo Launcher | `my1st_app.jcm` menghubungkan agent, focus artifact, dan peran organisasi. |
+| **Agent** | **Jason** (AgentSpeak, BDI) | `src/agt/alice.asl` dan `src/agt/bob.asl` untuk aturan *belief*, *goal*, dan *plan*. |
+| **Environment** | **CArtAgO** (Artifact Java) | `src/env/example/Counter.java` sebagai counter bersama (`c1`) di workspace `w`. |
+| **Organisation** | **Moise** (Peran & Grup) | `src/org/org.xml` untuk daftar grup `group1` dan peran `role1`, `role2`. |
+| **Konfigurasi Utama** | JaCaMo Launcher | `my1st_app.jcm` untuk menggabungkan agent, artifact, dan organisasinya. |
 
 ---
 
-## 3. Rancangan Sistem
+## 3. Alur Program yang Dibangun
 
-### 3.1 Konfigurasi Organisasi & Lingkungan (`my1st_app.jcm`)
-- **Organisasi `o1`** menggunakan spesifikasi [src/org/org.xml](src/org/org.xml) membentuk grup `my_group` bertipe `group1`.
-  - `alice` memegang `role1` (memiliki authority link ke `role2`).
-  - `bob` memegang `role2` (memiliki communication link ke `role1`).
-- **Workspace `w`** menampung artifact `c1: example.Counter(3)` dengan nilai observable property awal `count = 3`.
-- Kedua agent (`alice` dan `bob`) melakukan `focus: w.c1`, sehingga setiap perubahan `count` otomatis memperbarui belief `count(X)` di pikiran masing-masing.
+### 3.1 Setting Organisasi & Lingkungan (`my1st_app.jcm`)
+- **Organisasi `o1`** membaca [src/org/org.xml](src/org/org.xml) lalu membuat grup `my_group` dari `group1`:
+  - `alice` memegang `role1` (punya jalur otoritas ke `role2`).
+  - `bob` memegang `role2` (punya jalur komunikasi ke `role1`).
+- **Workspace `w`** membuat artifact `c1: example.Counter(3)` dengan nilai awal `count = 3`.
+- Baik `alice` maupun `bob` sama-sama `focus` ke `w.c1`, jadi tiap nilai `count` berubah, keduanya langsung tahu dan masuk ke *belief* masing-masing.
 
-### 3.2 Perilaku Agent & Artifact
+### 3.2 Tugas Masing-Masing Agent & Artifact
 1. **`alice` ([src/agt/alice.asl](src/agt/alice.asl))**:
-   - Goal `!say_hello`: menunggu munculnya belief organisasi `play(Ag,role2,_)`, lalu mengirim pesan `.send(Ag,tell,greeting("hello world"))`. Pengiriman berbasis peran (*loose-coupled*), bukan nama agent secara hardcoded.
-   - Goal `!count`: memanggil operasi artifact `inc_get(1,NewValue)` setiap `1000 ms` dan mencetak nilai unik yang diperoleh.
+   - Goal `!say_hello`: menunggu info dari organisasi siapa yang pegang `role2` (`play(Ag,role2,_)`), lalu kirim pesan `.send(Ag,tell,greeting("hello world"))`. Jadi `alice` tidak hardcode nama `bob`.
+   - Goal `!count`: panggil operasi `inc_get(1,NewValue)` tiap `1000 ms` lalu print nilai counter barunya.
 2. **`bob` ([src/agt/bob.asl](src/agt/bob.asl))**:
-   - Plan `+greeting(M)[source(A)]`: bereaksi saat pesan dari `alice` masuk menjadi belief, lalu mencetak pesan penerimaan.
-   - Goal `!count`: memanggil operasi `inc` setiap `2000 ms` untuk menaikkan counter.
-   - Plan `+count(X)`: bereaksi otomatis setiap kali nilai `count` berubah (baik oleh `alice` maupun `bob`) dan mencetaknya.
+   - Plan `+greeting(M)[source(A)]`: kalau dapat pesan dari `alice`, langsung print pesan itu ke console.
+   - Goal `!count`: panggil operasi `inc` tiap `2000 ms` buat menaikkan counter.
+   - Plan `+count(X)`: tiap nilai `count` berubah (mau yang naikin `alice` atau `bob` sendiri), langsung print `counter = <X>`.
 3. **`Counter` ([src/env/example/Counter.java](src/env/example/Counter.java))**:
-   - Menyediakan observable property `count` serta dua operasi `@OPERATION`: `inc()` dan `inc_get(int inc, OpFeedbackParam<Integer> newValueArg)`.
+   - Class Java yang menyimpan angka `count` dan punya dua aksi (`@OPERATION`): `inc()` dan `inc_get(...)`.
 
 ---
 
-## 4. Hasil Pengujian & Observasi
-Aplikasi dikompilasi dan dijalankan menggunakan **Eclipse IDE** (Buildship Gradle `9.7.1`, **JDK 25**) melalui task `Gradle Tasks > my1st_app > jacamo > run`.
+## 4. Hasil Pengujian
+Project dicompile dan dijalankan di **Eclipse IDE** (Gradle `9.7.1`, **JDK 25**) lewat `Gradle Tasks > my1st_app > jacamo > run`.
 
-### 4.1 Output Console
-Saat dijalankan, sistem membentuk organisasi `o1`, grup `my_group`, workspace `w`, artifact `c1`, lalu menampilkan interaksi kedua agent:
+### 4.1 Hasil di Console
+Saat dijalankan, organisasi `o1`, grup `my_group`, workspace `w`, dan counter `c1` langsung aktif, lalu `alice` dan `bob` saling interaksi:
 
 ```text
 [Moise] OrgBoard o1 created.
@@ -73,40 +73,40 @@ Saat dijalankan, sistem membentuk organisasi `o1`, grup `my_group`, workspace `w
 [alice] I've got the unique value of 8
 ```
 
-Nilai counter terus bertambah secara sinkron antara `alice` dan `bob` selama aplikasi aktif.
+Nilai counter terus naik barengan antara `alice` dan `bob` selama aplikasi belum dimatikan.
 
-### 4.2 Verifikasi lewat 3 Web Inspector
-Selama eksekusi di Eclipse, status internal sistem terverifikasi melalui browser pada port yang tercetak di console:
+### 4.2 Hasil di 3 Web Inspector
+Saat program masih running, isi sistem bisa dicek lewat browser dari port yang muncul di awal Console:
 
 1. **Jason Mind Inspector** (`http://127.0.0.1:3274/`):
-   - Menampilkan daftar agent `alice` dan `bob`.
-   - Pada inspeksi `alice`, tercatat belief `count(...)`, `focusing(..., c1, "example.Counter", ...)`, `formationStatus(ok)`, `play(alice,role1,my_group)`, `play(bob,role2,my_group)`, serta intention aktif `+!count <- ... .wait(1000); !count`.
-   - Pada inspeksi `bob`, tercatat belief `greeting("hello world")[source(alice)]` hasil kiriman pesan `alice`.
+   - Menampilkan agent `alice` dan `bob`.
+   - Di halaman `alice`, kelihatan belief `count(...)`, `focusing(..., c1, "example.Counter", ...)`, `formationStatus(ok)`, `play(alice,role1,my_group)`, `play(bob,role2,my_group)`, dan intention `+!count <- ... .wait(1000); !count`.
+   - Di halaman `bob`, kelihatan belief `greeting("hello world")[source(alice)]` hasil kiriman pesan `alice`.
 2. **CArtAgO Environment Inspector** (`http://127.0.0.1:3275/`):
-   - Menampilkan workspace `/main/w` dengan artifact `c1` (`example.Counter`) dan nilai `count` yang diperbarui secara real-time.
+   - Menampilkan workspace `/main/w` dengan artifact `c1` (`example.Counter`) dan angka `count` yang terus berubah real-time.
 3. **Moise Organisation Inspector** (`http://127.0.0.1:3276/`):
-   - Menampilkan spesifikasi `my1st_app`, status grup `my_group` (`Formation:ok`), serta pemain peran `alice plays role1` dan `bob plays role2`.
+   - Menampilkan aturan `my1st_app`, status `my_group` (`Formation:ok`), serta `alice plays role1` dan `bob plays role2`.
 
 ---
 
-## 5. Analisis
-1. **Perilaku agent memenuhi 3 sifat Intelligent Agent**:
-   - *Pro-active*: `alice` dan `bob` berinisiatif mengejar goal `!say_hello` dan `!count`.
-   - *Reactive*: `bob` merespons stimulus pesan (`+greeting`) dan perubahan persepsi lingkungan (`+count(X)`).
-   - *Social*: komunikasi berbasis pesan `tell` dan koordinasi akses shared artifact `Counter`.
-2. **Loose coupling lewat organisasi Moise**: Karena `alice` mencari pemegang `role2` melalui belief `play(Ag,role2,_)`, penggantian agent `bob` oleh agent lain dengan peran yang sama tidak memerlukan perubahan kode pada `alice.asl`.
-3. **Sinkronisasi resource di CArtAgO**: Operasi `inc` dan `inc_get` pada `Counter` menjaga pembaruan state terpusat di artifact sehingga kedua agent menerima nilai yang konsisten.
-4. **Catatan teknis lingkungan Windows/JDK 25**:
-   - Pesan error `guru.nidi.graphviz.service.CommandRunner` (`dot.exe` tidak ditemukan) saat membuka halaman Moise hanya memengaruhi rendering diagram SVG opsional dan tidak mengganggu eksekusi MAS.
-   - Task `testJaCaMo` bawaan `jason-interpreter-3.3.2` mengalami kegagalan path separator `/` vs `\` pada Windows di `test_manager.asl`.
+## 5. Pembahasan
+1. **Sudah memenuhi 3 sifat agent**:
+   - *Pro-active*: `alice` dan `bob` punya target sendiri (`!say_hello`, `!count`).
+   - *Reactive*: `bob` langsung merespons pesan masuk (`+greeting`) dan perubahan `count` (`+count(X)`).
+   - *Social*: saling berkirim pesan dan berbagi 1 counter bersama.
+2. **Fleksibel lewat peran Moise**: Karena `alice` mencari pemegang `role2` (`play(Ag,role2,_)`), kalau nanti `bob` diganti agent lain yang pegang `role2`, kode `alice.asl` tidak perlu diubah sama sekali.
+3. **Berbagi resource di CArtAgO**: Semua perubahan angka terpusat di artifact `Counter`, jadi nilai yang dibaca `alice` dan `bob` selalu sinkron.
+4. **Catatan teknis saat dijalankan di Windows / JDK 25**:
+   - Pesan error `guru.nidi.graphviz.service.CommandRunner` (`dot.exe` tidak ketemu) pas buka web Moise cuma karena Graphviz belum terpasang; tidak bikin aplikasi error dan agent tetap jalan normal.
+   - Task `testJaCaMo` bawaan `jason-interpreter-3.3.2` gagal di Windows karena path test internal Jason mencari `/` padahal Windows memakai `\`.
 
 ---
 
 ## 6. Kesimpulan
-- Sistem Multi-Agent `my1st_app` berhasil diimplementasikan dan dijalankan dengan **JaCaMo 1.3.1** di **Eclipse IDE** menggunakan **JDK 25**.
-- Integrasi **Jason**, **CArtAgO**, dan **Moise** bekerja sesuai rancangan: `alice` berhasil menemukan dan menyapa pemegang `role2` (`bob`), serta kedua agent berkoordinasi mengakses artifact `Counter` secara paralel yang teramati baik di Console maupun di ketiga Web Inspector.
+- Aplikasi Multi-Agent `my1st_app` berhasil dijalankan pakai **JaCaMo 1.3.1** di **Eclipse IDE** dengan **JDK 25**.
+- Ketiga komponen (**Jason**, **CArtAgO**, dan **Moise**) jalan bersamaan sesuai alur: `alice` mencari pemegang `role2` dan menyapa `bob`, lalu keduanya sama-sama mengakses artifact `Counter` yang terpantau di Console maupun 3 Web Inspector.
 
 ---
 
 ## 7. Dokumentasi Eksekusi
-*(Sisipkan tangkapan layar Console Eclipse dan halaman Web Inspector Mind/CArtAgO/Moise di sini sebelum dikumpulkan.)*
+*(Tempel screenshot Console Eclipse dan halaman Web Inspector Mind/CArtAgO/Moise di sini sebelum dikumpulkan.)*
