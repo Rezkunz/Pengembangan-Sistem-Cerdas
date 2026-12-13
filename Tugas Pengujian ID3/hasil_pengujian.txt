@@ -1,0 +1,282 @@
+======================================================================
+DATASET: data/contact_lenses.csv  (24 baris, 4 atribut, target = Lenses)
+======================================================================
+| Age            | Prescription | Astigmatic | TearRate | Lenses |
+------------------------------------------------------------------
+| young          | myope        | no         | reduced  | none   |
+| young          | myope        | no         | normal   | soft   |
+| young          | myope        | yes        | reduced  | none   |
+| young          | myope        | yes        | normal   | hard   |
+| young          | hypermetrope | no         | reduced  | none   |
+| young          | hypermetrope | no         | normal   | soft   |
+| young          | hypermetrope | yes        | reduced  | none   |
+| young          | hypermetrope | yes        | normal   | hard   |
+| pre-presbyopic | myope        | no         | reduced  | none   |
+| pre-presbyopic | myope        | no         | normal   | soft   |
+| pre-presbyopic | myope        | yes        | reduced  | none   |
+| pre-presbyopic | myope        | yes        | normal   | hard   |
+| pre-presbyopic | hypermetrope | no         | reduced  | none   |
+| pre-presbyopic | hypermetrope | no         | normal   | soft   |
+| pre-presbyopic | hypermetrope | yes        | reduced  | none   |
+| pre-presbyopic | hypermetrope | yes        | normal   | none   |
+| presbyopic     | myope        | no         | reduced  | none   |
+| presbyopic     | myope        | no         | normal   | none   |
+| presbyopic     | myope        | yes        | reduced  | none   |
+| presbyopic     | myope        | yes        | normal   | hard   |
+| presbyopic     | hypermetrope | no         | reduced  | none   |
+| presbyopic     | hypermetrope | no         | normal   | soft   |
+| presbyopic     | hypermetrope | yes        | reduced  | none   |
+| presbyopic     | hypermetrope | yes        | normal   | none   |
+
+Entropy awal seluruh data = 1.3261
+Information Gain tiap atribut di akar:
+   Gain(Age) = 0.0394
+   Gain(Prescription) = 0.0395
+   Gain(Astigmatic) = 0.3770
+   Gain(TearRate) = 0.5488
+
+Pohon keputusan ID3:
+\-- [TearRate]
+    |-- reduced
+    |   \-- none  (12 data)
+    \-- normal
+        \-- [Astigmatic]
+            |-- no
+            |   \-- [Age]
+            |       |-- young
+            |       |   \-- soft  (2 data)
+            |       |-- pre-presbyopic
+            |       |   \-- soft  (2 data)
+            |       \-- presbyopic
+            |           \-- [Prescription]
+            |               |-- myope
+            |               |   \-- none  (1 data)
+            |               \-- hypermetrope
+            |                   \-- soft  (1 data)
+            \-- yes
+                \-- [Prescription]
+                    |-- myope
+                    |   \-- hard  (3 data)
+                    \-- hypermetrope
+                        \-- [Age]
+                            |-- young
+                            |   \-- hard  (1 data)
+                            |-- pre-presbyopic
+                            |   \-- none  (1 data)
+                            \-- presbyopic
+                                \-- none  (1 data)
+Jumlah aturan (daun): 9, kedalaman: 4, waktu training: 5 ms
+
+Aturan IF-THEN:
+   IF TearRate = reduced THEN Lenses = none
+   IF TearRate = normal AND Astigmatic = no AND Age = young THEN Lenses = soft
+   IF TearRate = normal AND Astigmatic = no AND Age = pre-presbyopic THEN Lenses = soft
+   IF TearRate = normal AND Astigmatic = no AND Age = presbyopic AND Prescription = myope THEN Lenses = none
+   IF TearRate = normal AND Astigmatic = no AND Age = presbyopic AND Prescription = hypermetrope THEN Lenses = soft
+   IF TearRate = normal AND Astigmatic = yes AND Prescription = myope THEN Lenses = hard
+   IF TearRate = normal AND Astigmatic = yes AND Prescription = hypermetrope AND Age = young THEN Lenses = hard
+   IF TearRate = normal AND Astigmatic = yes AND Prescription = hypermetrope AND Age = pre-presbyopic THEN Lenses = none
+   IF TearRate = normal AND Astigmatic = yes AND Prescription = hypermetrope AND Age = presbyopic THEN Lenses = none
+
+PENGUJIAN 1 - Akurasi pada data latih:
+   Akurasi: 24/24 = 100.00%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               hard      none      soft      
+   hard        4         0         0         
+   none        0         15        0         
+   soft        0         0         5         
+
+PENGUJIAN 2 - Leave-One-Out Cross Validation (latih n-1, uji 1 baris):
+   Akurasi: 17/24 = 70.83%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               hard      none      soft      
+   hard        1         3         0         
+   none        2         12        1         
+   soft        0         1         4         
+
+======================================================================
+DATASET: data/credit_risk.csv  (14 baris, 4 atribut, target = risk)
+======================================================================
+| Credit History | Debt | Colleteral | Income      | risk     |
+---------------------------------------------------------------
+| bad            | high | none       | $0 to $15k  | high     |
+| unknown        | high | none       | $15 to $35k | high     |
+| unknown        | low  | none       | $15 to $35k | moderate |
+| unknown        | low  | none       | $0 to $15k  | high     |
+| unknown        | low  | none       | over $35k   | low      |
+| unknown        | low  | adequate   | over $35k   | low      |
+| bad            | low  | none       | $0 to $15k  | high     |
+| bad            | low  | adequate   | over $35k   | moderate |
+| good           | low  | none       | over $35k   | low      |
+| good           | high | adequate   | over $35k   | low      |
+| good           | high | none       | $0 to $15k  | high     |
+| good           | high | none       | $15 to $35k | moderate |
+| good           | high | none       | over $35k   | low      |
+| bad            | high | none       | $15 to $35k | high     |
+
+Entropy awal seluruh data = 1.5306
+Information Gain tiap atribut di akar:
+   Gain(Credit History) = 0.2657
+   Gain(Debt) = 0.0629
+   Gain(Colleteral) = 0.2060
+   Gain(Income) = 0.9663
+
+Pohon keputusan ID3:
+\-- [Income]
+    |-- $0 to $15k
+    |   \-- high  (4 data)
+    |-- $15 to $35k
+    |   \-- [Credit History]
+    |       |-- unknown
+    |       |   \-- [Debt]
+    |       |       |-- high
+    |       |       |   \-- high  (1 data)
+    |       |       \-- low
+    |       |           \-- moderate  (1 data)
+    |       |-- good
+    |       |   \-- moderate  (1 data)
+    |       \-- bad
+    |           \-- high  (1 data)
+    \-- over $35k
+        \-- [Credit History]
+            |-- unknown
+            |   \-- low  (2 data)
+            |-- bad
+            |   \-- moderate  (1 data)
+            \-- good
+                \-- low  (3 data)
+Jumlah aturan (daun): 8, kedalaman: 3, waktu training: 0 ms
+
+Aturan IF-THEN:
+   IF Income = $0 to $15k THEN risk = high
+   IF Income = $15 to $35k AND Credit History = unknown AND Debt = high THEN risk = high
+   IF Income = $15 to $35k AND Credit History = unknown AND Debt = low THEN risk = moderate
+   IF Income = $15 to $35k AND Credit History = good THEN risk = moderate
+   IF Income = $15 to $35k AND Credit History = bad THEN risk = high
+   IF Income = over $35k AND Credit History = unknown THEN risk = low
+   IF Income = over $35k AND Credit History = bad THEN risk = moderate
+   IF Income = over $35k AND Credit History = good THEN risk = low
+
+PENGUJIAN 1 - Akurasi pada data latih:
+   Akurasi: 14/14 = 100.00%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               high      low       moderate  
+   high        6         0         0         
+   low         0         5         0         
+   moderate    0         0         3         
+
+PENGUJIAN 2 - Leave-One-Out Cross Validation (latih n-1, uji 1 baris):
+   Akurasi: 9/14 = 64.29%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               high      low       moderate  
+   high        4         0         2         
+   low         0         5         0         
+   moderate    2         1         0         
+
+======================================================================
+DATASET: data/play_tennis.csv  (14 baris, 4 atribut, target = Play)
+======================================================================
+| Outlook  | Temperature | Humidity | Wind   | Play |
+-----------------------------------------------------
+| Sunny    | Hot         | High     | Weak   | No   |
+| Sunny    | Hot         | High     | Strong | No   |
+| Overcast | Hot         | High     | Weak   | Yes  |
+| Rain     | Mild        | High     | Weak   | Yes  |
+| Rain     | Cold        | Normal   | Weak   | Yes  |
+| Rain     | Cold        | Normal   | Strong | No   |
+| Overcast | Cold        | Normal   | Strong | Yes  |
+| Sunny    | Mild        | High     | Weak   | No   |
+| Sunny    | Cold        | Normal   | Weak   | Yes  |
+| Rain     | Mild        | Normal   | Weak   | Yes  |
+| Sunny    | Mild        | Normal   | Strong | Yes  |
+| Overcast | Mild        | High     | Strong | Yes  |
+| Overcast | Hot         | Normal   | Weak   | Yes  |
+| Rain     | Mild        | High     | Strong | No   |
+
+Entropy awal seluruh data = 0.9403
+Information Gain tiap atribut di akar:
+   Gain(Outlook) = 0.2467
+   Gain(Temperature) = 0.0292
+   Gain(Humidity) = 0.1518
+   Gain(Wind) = 0.0481
+
+Pohon keputusan ID3:
+\-- [Outlook]
+    |-- Sunny
+    |   \-- [Humidity]
+    |       |-- High
+    |       |   \-- No  (3 data)
+    |       \-- Normal
+    |           \-- Yes  (2 data)
+    |-- Overcast
+    |   \-- Yes  (4 data)
+    \-- Rain
+        \-- [Wind]
+            |-- Weak
+            |   \-- Yes  (3 data)
+            \-- Strong
+                \-- No  (2 data)
+Jumlah aturan (daun): 5, kedalaman: 2, waktu training: 0 ms
+
+Aturan IF-THEN:
+   IF Outlook = Sunny AND Humidity = High THEN Play = No
+   IF Outlook = Sunny AND Humidity = Normal THEN Play = Yes
+   IF Outlook = Overcast THEN Play = Yes
+   IF Outlook = Rain AND Wind = Weak THEN Play = Yes
+   IF Outlook = Rain AND Wind = Strong THEN Play = No
+
+PENGUJIAN 1 - Akurasi pada data latih:
+   Akurasi: 14/14 = 100.00%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               No        Yes       
+   No          5         0         
+   Yes         0         9         
+
+PENGUJIAN 2 - Leave-One-Out Cross Validation (latih n-1, uji 1 baris):
+   Akurasi: 11/14 = 78.57%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               No        Yes       
+   No          3         2         
+   Yes         1         8         
+
+PENGUJIAN 3 - Data uji terpisah: data/play_tennis_test.csv
+   [Sunny, Cold, High, Strong]                   aktual=No       prediksi=No       BENAR
+   [Overcast, Mild, Normal, Weak]                aktual=Yes      prediksi=Yes      BENAR
+   [Rain, Hot, High, Weak]                       aktual=Yes      prediksi=Yes      BENAR
+   [Rain, Cold, High, Strong]                    aktual=No       prediksi=No       BENAR
+   [Sunny, Hot, Normal, Weak]                    aktual=Yes      prediksi=Yes      BENAR
+   Akurasi: 5/5 = 100.00%
+   Confusion matrix (baris = aktual, kolom = prediksi):
+               No        Yes       
+   No          2         0         
+   Yes         0         3         
+
+Proses pembentukan pohon (rekursif):
+> Simpul [SEMUA DATA], 14 data, kelas {No=5, Yes=9}, Entropy = 0.9403
+    Gain(Outlook) = 0.2467
+    Gain(Temperature) = 0.0292
+    Gain(Humidity) = 0.1518
+    Gain(Wind) = 0.0481
+  => pilih atribut: Outlook
+  > Simpul [Outlook=Sunny], 5 data, kelas {No=3, Yes=2}, Entropy = 0.9710
+      Gain(Temperature) = 0.5710
+      Gain(Humidity) = 0.9710
+      Gain(Wind) = 0.0200
+    => pilih atribut: Humidity
+    > Simpul [Humidity=High], 3 data, kelas {No=3}, Entropy = 0.0000
+      = daun: No (murni)
+    > Simpul [Humidity=Normal], 2 data, kelas {Yes=2}, Entropy = 0.0000
+      = daun: Yes (murni)
+  > Simpul [Outlook=Overcast], 4 data, kelas {Yes=4}, Entropy = 0.0000
+    = daun: Yes (murni)
+  > Simpul [Outlook=Rain], 5 data, kelas {Yes=3, No=2}, Entropy = 0.9710
+      Gain(Temperature) = 0.0200
+      Gain(Humidity) = 0.0200
+      Gain(Wind) = 0.9710
+    => pilih atribut: Wind
+    > Simpul [Wind=Weak], 3 data, kelas {Yes=3}, Entropy = 0.0000
+      = daun: Yes (murni)
+    > Simpul [Wind=Strong], 2 data, kelas {No=2}, Entropy = 0.0000
+      = daun: No (murni)
+
+Pohon keputusan ID3:
