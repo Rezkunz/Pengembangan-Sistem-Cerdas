@@ -3,9 +3,8 @@
 
 **Mata Kuliah**: Pengembangan Sistem Cerdas / Agent & Multiagent Systems  
 **Anggota Kelompok**:
-- `[Nama Anggota 1] - [NIM]`
-- `[Nama Anggota 2] - [NIM]`
-- `[Nama Anggota 3] - [NIM]`
+- Reza Dwi Saputro (102022300078)
+- Ahmad Fathurrohman (102022300218)
 
 ---
 
